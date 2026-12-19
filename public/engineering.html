@@ -163,24 +163,21 @@ impl Engine {
         </p>
         <figure class="code">
           <figcaption><span class="lang">js</span><span>web/app.js - fixed-step frame coordination, abridged</span></figcaption>
-          <pre><code>accumulator = Math.min(
-  accumulator + elapsed * settings.flow,
-  FIXED_STEP * MAX_CATCH_UP_STEPS,
-);
+          <pre><code>accumulator = advanceAccumulator(accumulator, elapsed, settings.flow, state.running);
 
 let steps = 0;
 while (accumulator &gt;= FIXED_STEP &amp;&amp; steps &lt; MAX_CATCH_UP_STEPS) {
-  const interaction = pointerInteraction();
-  engine.step(FIXED_STEP, pointer.x, pointer.y,
-              interaction.strength, interaction.twist, settle);
-  decayPointerInteraction(FIXED_STEP);
+  const interaction = computePointerInteraction(state.pointer, settings.gesture);
+  engine.step(FIXED_STEP, state.pointer.x, state.pointer.y,
+              interaction.strength, interaction.twist, state.settle);
+  decayPointerInteraction(state.pointer, FIXED_STEP);
   accumulator -= FIXED_STEP;
   steps += 1;
 }
 
 const snapshot = engine.snapshot();
 const metrics = engine.metrics();
-const visual = smoothVisualState(snapshot, metrics, elapsed);
+const visual = smoother.smooth(snapshot, metrics, elapsed);
 renderer.render(visual.snapshot, visual.metrics, time);
 audio.update(metrics, engine.formations());</code></pre>
         </figure>
@@ -367,10 +364,12 @@ audio.update(metrics, engine.formations());</code></pre>
       <section>
         <h2><span class="num" aria-hidden="true">11</span>What the checks defend</h2>
         <p>
-          <code>npm run check</code> is the release gate. It verifies formatting, compiles Rust
-          with Clippy warnings treated as errors, runs the native test suite, builds optimised
-          WebAssembly, and creates the production Vite bundle. A passing push to <code>main</code>
-          deploys that exact artifact through GitHub Actions and Cloudflare Workers Static Assets.
+          <code>npm run check</code> is the release gate. It verifies Rust formatting and Clippy
+          warnings, runs the native simulation tests alongside JavaScript unit tests for state,
+          renderer, audio, MIDI, PWA, and privacy scrubbing, builds optimised WebAssembly, and
+          verifies the production Vite bundle. Every push to <code>main</code> runs dependency
+          audits, checks, and browser smoke tests in GitHub Actions; an explicitly approved
+          workflow run deploys that checked artifact to Cloudflare Workers Static Assets.
         </p>
         <p>
           Native tests concentrate on creative invariants: same-seed reproduction,

@@ -5,10 +5,11 @@ function runtimeConfig() {
   return window.CONFLUON_RUNTIME_CONFIG || {};
 }
 
-function scrubUrl(value) {
+export function scrubUrl(value) {
   if (!value || typeof value !== "string") return value;
   try {
-    const url = new URL(value, window.location.origin);
+    const base = typeof window === "undefined" ? "https://confluon.invalid" : window.location.origin;
+    const url = new URL(value, base);
     url.search = "";
     url.hash = "";
     return url.href;
@@ -28,7 +29,7 @@ function isPossibleUrl(value) {
   );
 }
 
-function scrubEvent(event) {
+export function scrubEvent(event) {
   if (event.request) {
     event.request.url = scrubUrl(event.request.url);
     delete event.request.query_string;
@@ -58,7 +59,7 @@ function scrubEvent(event) {
   return event;
 }
 
-function scrubBreadcrumb(breadcrumb) {
+export function scrubBreadcrumb(breadcrumb) {
   if (breadcrumb.data?.url) breadcrumb.data.url = scrubUrl(breadcrumb.data.url);
   if (breadcrumb.data?.from) breadcrumb.data.from = scrubUrl(breadcrumb.data.from);
   if (breadcrumb.data?.to) breadcrumb.data.to = scrubUrl(breadcrumb.data.to);

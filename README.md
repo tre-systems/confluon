@@ -89,9 +89,11 @@ npm run smoke
 
 ## Project layout
 
-- `src/` contains the deterministic Rust simulation and narrow WASM facade.
+- `src/` contains the deterministic Rust simulation (`src/simulation/`) and narrow WASM facade (`src/lib.rs`).
 - `web/` contains the browser composition root, renderers, audio graph, score codec,
   and viewport projection.
+- `performance/` contains the versioned source package and adapter for the XL3
+  performance host.
 - `public/` contains the article pages, PWA shell, icons, and social preview.
 - `scripts/` contains verification, build finalisation, browser smoke tests, and
   video production.
@@ -173,7 +175,7 @@ no-op; Feedback stays hidden rather than presenting a dead control. Every deploy
 candidate is dependency-audited, built, artifact-verified, and browser-smoked before
 release, then the public hostname is smoked again after deployment.
 
-The Sentry bundler plugin uses a scoped npm override for `glob` 14.0.3 or newer,
+The Sentry bundler plugin uses a scoped npm override for `glob` 14.0.6 or newer,
 which includes the patched `minimatch` dependency. This keeps source-map file
 discovery on audited versions while the plugin declares `glob` 13. Remove the
 override when the upstream plugin requires a patched version itself.

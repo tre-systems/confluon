@@ -12,9 +12,10 @@ function showUpdatePrompt(registration) {
 
   const style = document.createElement("style");
   style.textContent = `
-    #confluon-update{position:fixed;z-index:1000;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:9px;padding:9px 10px 9px 13px;border:1px solid rgba(226,232,224,.16);border-radius:999px;background:rgba(7,10,14,.88);color:#aeb1ae;font:9px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;box-shadow:0 12px 35px rgba(0,0,0,.3);backdrop-filter:blur(16px)}
-    #confluon-update button{min-height:28px;padding:4px 10px;border:1px solid rgba(226,232,224,.14);border-radius:999px;background:rgba(226,232,224,.05);color:#dfe6df;font:inherit;cursor:pointer}
-    #confluon-update button:hover,#confluon-update button:focus-visible{border-color:rgba(226,232,224,.4);outline:none}
+    #confluon-update{position:fixed;z-index:1000;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:9px;padding:9px 10px 9px 13px;border:1px solid rgba(226,232,224,.16);border-radius:999px;background:rgba(7,10,14,.88);color:#aeb1ae;font:11px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;box-shadow:0 12px 35px rgba(0,0,0,.3);backdrop-filter:blur(16px)}
+    #confluon-update button{min-height:32px;padding:4px 10px;border:1px solid rgba(226,232,224,.14);border-radius:999px;background:rgba(226,232,224,.05);color:#dfe6df;font:inherit;cursor:pointer}
+    #confluon-update button:hover{border-color:rgba(226,232,224,.4)}
+    #confluon-update button:focus-visible{border-color:rgba(226,232,224,.4);outline:2px solid #bcead5;outline-offset:2px}
     #confluon-update .later{padding-inline:7px;border-color:transparent;color:#7f8581;background:transparent}
   `;
   const prompt = document.createElement("div");

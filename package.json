@@ -29,7 +29,7 @@
     "test:audio": "node --test scripts/audio.test.mjs",
     "test:renderer": "node --test scripts/renderer.test.mjs",
     "test:app": "node --test scripts/app-state.test.mjs",
-    "test:tooling": "node --test scripts/static-server.test.mjs scripts/viewport-projection.test.mjs scripts/worker.test.mjs scripts/capture-media.test.mjs",
+    "test:tooling": "node --test scripts/static-server.test.mjs scripts/viewport-projection.test.mjs scripts/worker.test.mjs scripts/capture-media.test.mjs scripts/monitoring.test.mjs scripts/instrument-package.test.mjs",
     "verify:build": "node scripts/verify-build.mjs",
     "smoke": "node scripts/smoke.mjs --dir dist",
     "smoke:live": "node scripts/smoke-live.mjs",
@@ -54,19 +54,19 @@
     "node": ">=22"
   },
   "devDependencies": {
-    "@sentry/vite-plugin": "^5.4.0",
+    "@sentry/vite-plugin": "^5.4.1",
     "playwright": "^1.61.1",
-    "sharp": "0.35.5",
-    "vite": "^7.0.0",
-    "wrangler": "^4.156.0"
+    "sharp": "0.35.6",
+    "vite": "^7.3.8",
+    "wrangler": "^4.176.0"
   },
   "dependencies": {
-    "@sentry/browser": "^10.67.0"
+    "@sentry/browser": "^10.78.0"
   },
   "overrides": {
     "sharp": "$sharp",
     "@sentry/bundler-plugins": {
-      "glob": "^14.0.3"
+      "glob": "^14.0.6"
     }
   }
 }
