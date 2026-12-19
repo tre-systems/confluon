@@ -1,6 +1,27 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { ConfluonAudio } from "../web/audio.js";
+import {
+  makeOctaveCurve,
+  makeSaturationCurve,
+  seededRandom,
+} from "../web/audio/dsp.js";
+import {
+  clampPan,
+  computeContactTerms,
+  computeControlCue,
+  computeFieldModulation,
+  computeFieldNoteParams,
+  computeFormationVoiceParams,
+  computeNextNoteDelay,
+  computePadVoiceParams,
+  computeTargetRoot,
+  matchFormations,
+  normalizeInteraction,
+  normalizePerformance,
+  parseFormations,
+  torusDistance,
+} from "../web/audio/mapping.js";
 
 test("controller fade follows audio time, cannot be undone by level edits, and ends at zero", async (t) => {
   installContext(t);
@@ -160,4 +181,95 @@ test("concurrent starts share initialization and frame updates cannot see its pa
   await Promise.all([first, second]);
   assert.equal(audio.state(), "running");
   assert.equal(audio.voices.length, 6);
+});
+
+test("seeded PRNG and waveshaper curves remain deterministic and bounded", () => {
+  const first = seededRandom(42);
+  const second = seededRandom(42);
+  for (let index = 0; index < 8; index += 1) {
+    assert.equal(first(), second());
+  }
+  const saturation = makeSaturationCurve(2.2);
+  assert.equal(saturation.length, 1024);
+  assert.equal(saturation[0], -1);
+  assert.equal(saturation[1023], 1);
+  assert.ok(saturation.every((sample) => Number.isFinite(sample) && Math.abs(sample) <= 1));
+
+  const octave = makeOctaveCurve();
+  assert.equal(octave.length, 1024);
+  assert.equal(octave[0], 1);
+  assert.equal(octave[1023], 1);
+  assert.ok(Math.abs(octave[511] - -1) < 0.001);
+});
+
+test("audio state-to-parameter mapping keeps roots, voices, modulation, and cues coherent", () => {
+  assert.equal(clampPan(5), 0.92);
+  assert.equal(clampPan(-5), -0.92);
+  assert.ok(Math.abs(torusDistance(-0.95, 0, 0.95, 0) - 0.1) < 1e-6);
+
+  const performance = normalizePerformance({ ecology: 1.4, flow: 0.9, gesture: 1.1, glow: 1.2, memory: 0.5 });
+  const interaction = normalizeInteraction({ influencing: true, active: true, strength: 1.2, twist: 0.5, motion: 2 }, 1.5);
+  assert.equal(interaction.pan, 0.92);
+  const contact = computeContactTerms(interaction);
+  assert.ok(contact.pressure > 0 && contact.pressure <= 1);
+  assert.equal(contact.motion, 0.5);
+  assert.ok(contact.presence > 0.25 && contact.presence <= 1);
+
+  const lowRoot = computeTargetRoot(0, 1);
+  const highRoot = computeTargetRoot(1, 2);
+  assert.ok(highRoot > lowRoot);
+  assert.equal(computeTargetRoot(0.5, 1), computeTargetRoot(0.5, 7));
+
+  const darkVoice = computePadVoiceParams(5, 48, {
+    coherence: 0.5, activity: 0.2, density: 0.5, encounters: 0.4, tone: 0, contactPressure: 0.3, now: 1,
+  });
+  const brightVoice = computePadVoiceParams(5, 48, {
+    coherence: 0.5, activity: 0.2, density: 0.5, encounters: 0.4, tone: 1, contactPressure: 0.3, now: 1,
+  });
+  assert.ok(brightVoice.level > darkVoice.level);
+  assert.equal(darkVoice.frequency, 48 * 3);
+
+  const mod = computeFieldModulation({
+    currentRoot: 48, energy: 0.6, coherence: 0.8, activity: 0.4, density: 0.7,
+    encounters: 0.5, tone: 0.7, performance, contact: interaction, now: 2,
+  });
+  assert.ok(mod.subFrequency >= 36 && mod.subFrequency <= 120);
+  assert.ok(mod.padFilterFrequency > 520);
+  assert.ok(mod.delayTime > 0 && mod.delayFeedback > 0 && mod.reverbGain > 0);
+
+  const note = computeFieldNoteParams(48, [0.4, 0.5, 0.3, 0.6, 5, 0, 0.2], [0.8, 0.1, 0.3, 1], () => 0.5);
+  assert.ok(note.frequency > 0 && note.peak > 0 && note.duration > 0);
+  assert.ok(note.pan >= -0.92 && note.pan <= 0.92);
+  assert.ok(computeNextNoteDelay([0, 0, 1, 1, 1, 0, 1], 1.8, () => 0) >= 0.72);
+
+  const cue = computeControlCue("glow", 1.5, 48, 0.5);
+  assert.equal(cue.position, 1);
+  assert.ok(cue.pan > 0 && cue.frequency > 96);
+});
+
+test("formation parsing and toroidal matching preserve tracked voices and release dissolved ones", () => {
+  const incoming = parseFormations([0.95, 0.1, 0.3, 0, -0.4, -0.2, 0.2, 2.4]);
+  assert.deepEqual(incoming, [
+    { x: 0.95, y: 0.1, share: 0.3, species: 0 },
+    { x: -0.4, y: -0.2, share: 0.2, species: 2 },
+  ]);
+
+  const tracked = [
+    { x: -0.96, y: 0.1, share: 0.25, species: 0, voice: 0, degree: 0, lastSeen: 10 },
+    { x: 0.2, y: 0.2, share: 0.1, species: 1, voice: 1, degree: 3, lastSeen: 9 },
+  ];
+  const result = matchFormations(tracked, incoming, 10.1);
+  assert.equal(result.kept.length, 1);
+  assert.equal(result.kept[0].voice, 0);
+  assert.equal(result.kept[0].x, 0.95);
+  assert.equal(result.released.length, 1);
+  assert.equal(result.released[0].voice, 1);
+  assert.equal(result.unmatched.length, 1);
+  assert.equal(result.unmatched[0].species, 2);
+
+  const voiceParams = computeFormationVoiceParams(48, result.kept[0], [0.5, 0.8, 0, 0, 1, 0, 0], 0.5, false);
+  const mutedParams = computeFormationVoiceParams(48, result.kept[0], [0.5, 0.8, 0, 0, 1, 0, 0], 0.5, true);
+  assert.ok(voiceParams.gain > 0.01);
+  assert.equal(mutedParams.gain, 0.0001);
+  assert.equal(voiceParams.pan, clampPan(0.95));
 });

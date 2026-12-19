@@ -83,7 +83,7 @@ Dependencies point inward toward contracts and the engine:
 
 | Module | Owns | Must not own |
 | --- | --- | --- |
-| `src/simulation.rs` | PRNG, particles, neighbourhood pairs, forces, energy, metrics, formations | Browser time, pixels, audio scheduling, DOM |
+| `src/simulation/` (`mod.rs`, `params.rs`, `neighbours.rs`, `dynamics.rs`, `metrics.rs`, `tests.rs`) | PRNG, particles, species/kernel parameters, counting-sort neighbourhood pairs, forces, energy, metrics, formations, native invariants | Browser time, pixels, audio scheduling, DOM |
 | `src/lib.rs` | Narrow WASM command/query facade | A second model or browser policy |
 | `web/simulation-contract.js` | ABI version, tuple indexes, strides, hard consumer limits | Dynamic engine state |
 | `web/performance-state.js` | URL keys, defaults, bounds, seed/settings parse and encode | DOM controls or side effects |
@@ -91,17 +91,17 @@ Dependencies point inward toward contracts and the engine:
 | `web/controller-bindings.js` / `web/xl3-surface.js` | Confluon slot assignments, panel/driver lifecycle and transport actions | Duplicate sound or visual engines |
 | `web/midi.js` | Web MIDI permission, port selection/lifecycle, local preferences and iPad feedback | Simulation state or a second parameter store |
 | `web/viewport-projection.js` | Pure centred-cover projection and inverse pointer mapping | DOM, simulation state, renderer policy |
-| `web/app.js` | Composition, frame clock, input state machine, adapter lifecycle, URL/history side effects, diagnostics facade | Particle rules, shader details, synthesis graph |
-| `web/renderer.js` | WebGPU and Canvas strategies, visual history, presentation interpolation inputs | Commands to the engine, audio state |
-| `web/audio.js` | Audio graph lifecycle, metric/formation mapping, browser-clock scheduling, capture tap | Commands to the engine, visual state |
+| `web/app.js` + `web/app/` (`state.js`, `controls.js`, `performance-sync.js`) | Composition root, frame clock, pure input/transition state helpers, DOM/control binding, MIDI/URL sync, adapter lifecycle, diagnostics facade | Particle rules, shader details, synthesis graph |
+| `web/renderer.js` + `web/renderer/` (`shaders.js`, `uniforms.js`, `webgpu.js`, `canvas.js`) | Renderer selection/fallback, WGSL shader sources, pure uniform packing and colour/variation helpers, WebGPU pipelines and passes, Canvas 2D sprite and trail fallback | Commands to the engine, audio state |
+| `web/audio.js` + `web/audio/` (`dsp.js`, `mapping.js`, `graph.js`) | Audio lifecycle/scheduling, seeded DSP curves/buffers, pure state-to-parameter mapping, native Web Audio node graph, capture tap | Commands to the engine, visual state |
 | `web/monitoring.js` | Privacy boundary and optional operational diagnostics | Product analytics as simulation input, score data |
 | `scripts/finalize-build.mjs` | Release config, build ID, manifest-derived service-worker precache | Hand-maintained asset lists |
 | `scripts/produce-video.mjs` | Fresh-browser capture orchestration, chunk transfer, encoding and media verification | An alternative simulation or soundtrack |
 
-`web/app.js` is intentionally a composition root and frame coordinator, not a
-general-purpose service layer. It is currently a single application-lifetime module
-because timing, input, capture, and adapter ownership share one lifecycle. Extract
-new code from it in this order:
+`web/app.js` is the browser composition root and frame coordinator, delegating pure
+interaction/smoothing transitions to `web/app/state.js`, DOM/control binding and idle
+fade management to `web/app/controls.js`, and seed/URL/MIDI synchronisation to
+`web/app/performance-sync.js`. Follow the same layering when adding new code:
 
 1. pure schemas/codecs/calculations;
 2. adapters with narrow command/query interfaces;
@@ -478,7 +478,9 @@ Validation is layered so failures are found at the cheapest reliable boundary:
    conservation, interaction effects, toroidal behaviour, formation records, and
    neighbour-grid equivalence to brute force.
 2. **Pure JavaScript tests:** performance-state defaults, bounds and URL round trips;
-   PWA update state transitions.
+   renderer uniform packing and shader contracts; audio DSP and state-to-parameter
+   mapping; app input/settle/accumulator/smoothing state transitions; MIDI and XL3
+   controller protocol; PWA update state transitions.
 3. **Static checks:** Rust formatting/clippy, JavaScript parsing, deterministic icon
    generation, dependency audits.
 4. **Artifact checks:** manifest-derived files, build IDs, service-worker integrity,

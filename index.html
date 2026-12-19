@@ -46,8 +46,9 @@
   </head>
   <body>
     <main id="instrument" aria-label="Confluon audiovisual instrument">
+      <h1 class="visually-hidden">Confluon</h1>
       <canvas id="traces" aria-hidden="true"></canvas>
-      <canvas id="field" aria-label="Interactive particle field"></canvas>
+      <canvas id="field" role="img" aria-label="Interactive particle field"></canvas>
 
       <aside id="controls" class="controls collapsed" aria-label="Instrument controls">
         <button
@@ -89,76 +90,87 @@
           </div>
 
           <div class="gesture-control">
-            <span>Gesture</span>
-            <div class="gesture-modes" role="group" aria-label="Pointer gesture">
+            <span id="gesture-heading">Gesture</span>
+            <div class="gesture-modes" role="group" aria-labelledby="gesture-heading">
               <button type="button" data-gesture="gather" aria-pressed="true">Gather</button>
               <button type="button" data-gesture="orbit" aria-pressed="false">Orbit</button>
               <button type="button" data-gesture="divide" aria-pressed="false">Divide</button>
             </div>
           </div>
 
-          <label class="volume-control">
-            <span>Level</span>
+          <div class="volume-control">
+            <label for="volume">Level</label>
             <input id="volume" type="range" min="0" max="100" value="74" />
-          </label>
+          </div>
 
           <section class="tuning" aria-labelledby="tuning-heading">
-            <h3 id="tuning-heading">Tune</h3>
-            <section class="settings-grid" aria-label="Performance settings">
-              <label class="setting-control">
-                <span>Ecology</span>
-                <input id="ecology" aria-label="Ecology" type="range" min="25" max="180" value="100" />
-                <output id="ecology-label" aria-live="off">BALANCED</output>
-              </label>
-              <label class="setting-control">
-                <span>Flow</span>
-                <input id="flow" aria-label="Flow" type="range" min="50" max="180" value="100" />
-                <output id="flow-label" aria-live="off">NATURAL</output>
-              </label>
-              <label class="setting-control">
-                <span>Touch</span>
-                <input id="gesture" aria-label="Touch strength" type="range" min="50" max="180" value="100" />
-                <output id="gesture-label" aria-live="off">FIRM</output>
-              </label>
-              <label class="setting-control">
-                <span>Halo</span>
-                <input id="glow" aria-label="Halo" type="range" min="45" max="155" value="100" />
-                <output id="glow-label" aria-live="off">SOFT</output>
-              </label>
-              <label class="setting-control">
-                <span>Memory</span>
-                <input id="memory" aria-label="Visual memory" type="range" min="0" max="100" value="42" />
-                <output id="memory-label" aria-live="off">BRIEF</output>
-              </label>
-              <label class="setting-control">
-                <span>Tone</span>
-                <input id="tone" aria-label="Tone" type="range" min="0" max="100" value="55" />
-                <output id="tone-label" aria-live="off">WARM</output>
-              </label>
-              <label class="setting-control">
-                <span>Life</span>
+            <h2 id="tuning-heading">Tune</h2>
+            <div class="settings-grid" role="group" aria-label="Performance settings">
+              <div class="setting-control">
+                <label for="ecology">Ecology</label>
+                <input id="ecology" type="range" min="25" max="180" value="100" />
+                <output id="ecology-label" for="ecology" aria-live="off">BALANCED</output>
+              </div>
+              <div class="setting-control">
+                <label for="flow">Flow</label>
+                <input id="flow" type="range" min="50" max="180" value="100" />
+                <output id="flow-label" for="flow" aria-live="off">NATURAL</output>
+              </div>
+              <div class="setting-control">
+                <label for="gesture">Touch</label>
+                <input id="gesture" type="range" min="50" max="180" value="100" />
+                <output id="gesture-label" for="gesture" aria-live="off">FIRM</output>
+              </div>
+              <div class="setting-control">
+                <label for="glow">Halo</label>
+                <input id="glow" type="range" min="45" max="155" value="100" />
+                <output id="glow-label" for="glow" aria-live="off">SOFT</output>
+              </div>
+              <div class="setting-control">
+                <label for="memory">Memory</label>
+                <input id="memory" type="range" min="0" max="100" value="42" />
+                <output id="memory-label" for="memory" aria-live="off">BRIEF</output>
+              </div>
+              <div class="setting-control">
+                <label for="tone">Tone</label>
+                <input id="tone" type="range" min="0" max="100" value="55" />
+                <output id="tone-label" for="tone" aria-live="off">WARM</output>
+              </div>
+              <div class="setting-control">
+                <label for="population">Life</label>
                 <input
                   id="population"
-                  aria-label="Particle population"
                   type="range"
                   min="600"
                   max="4096"
                   step="1"
                   value="2000"
                 />
-                <output id="population-label" aria-live="off">FULL</output>
-              </label>
-            </section>
+                <output id="population-label" for="population" aria-live="off">FULL</output>
+              </div>
+            </div>
           </section>
 
           <details class="midi-controls">
             <summary>TouchOSC / legacy MIDI</summary>
             <button id="midi-enable" type="button">Connect MIDI</button>
             <p id="midi-status" role="status" aria-live="polite">Use the XL3 panel for DAW Control, or connect TouchOSC / a legacy Custom Mode here.</p>
-            <label>Launch Control input<select id="midi-launch" disabled><option value="">None</option></select></label>
-            <label>Encoders<select id="midi-encoders"><option value="absolute">Mode 16 · absolute with pickup</option><option value="relative">Custom Mode · relative fine adjustment</option></select></label>
-            <label>TouchOSC input<select id="midi-touch" disabled><option value="">None</option></select></label>
-            <label>TouchOSC feedback output<select id="midi-output" disabled><option value="">None</option></select></label>
+            <div class="midi-field">
+              <label for="midi-launch">Launch Control input</label>
+              <select id="midi-launch" disabled><option value="">None</option></select>
+            </div>
+            <div class="midi-field">
+              <label for="midi-encoders">Encoders</label>
+              <select id="midi-encoders"><option value="absolute">Mode 16 · absolute with pickup</option><option value="relative">Custom Mode · relative fine adjustment</option></select>
+            </div>
+            <div class="midi-field">
+              <label for="midi-touch">TouchOSC input</label>
+              <select id="midi-touch" disabled><option value="">None</option></select>
+            </div>
+            <div class="midi-field">
+              <label for="midi-output">TouchOSC feedback output</label>
+              <select id="midi-output" disabled><option value="">None</option></select>
+            </div>
             <p>Use the XL 3’s main MIDI port and Mode 16. Faders 1–7 control Ecology, Flow, Touch, Halo, Memory, Tone and Level. Fader 8 is reserved.</p>
             <p>Custom Mode: channel 16, faders CC 5–11, relative encoders CC 13–19 (64 is centre), momentary buttons CC 37–43.</p>
             <button id="midi-release" type="button">Release held gestures</button>
