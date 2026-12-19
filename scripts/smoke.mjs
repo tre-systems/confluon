@@ -25,6 +25,7 @@ let browser;
 try {
   browser = await chromium.launch({
     headless: true,
+    channel: "chromium",
     args: [
       "--autoplay-policy=no-user-gesture-required",
       "--enable-unsafe-webgpu",

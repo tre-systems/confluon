@@ -338,8 +338,10 @@ export class WebGpuRenderer {
     this.sizedHeight = 0;
     this.trailIndex = 0;
     this.clearTrails = true;
+    this.lost = false;
     this.uniformValues = new Float32Array(UNIFORM_FLOAT_COUNT);
     device.addEventListener("uncapturederror", (event) => {
+      if (this.lost) return;
       console.error("WebGPU validation error:", event.error.message);
       captureMessage("WebGPU validation error", {
         renderer: "webgpu",
@@ -347,6 +349,7 @@ export class WebGpuRenderer {
       });
     });
     device.lost.then((info) => {
+      this.lost = true;
       captureMessage("WebGPU device lost", {
         renderer: "webgpu",
         reason: info.reason || "unknown",
@@ -406,6 +409,7 @@ export class WebGpuRenderer {
   }
 
   render(snapshot, metrics, time) {
+    if (this.lost) return;
     resizeCanvas(this.canvas);
     this.ensureTargets();
     const dt = computeFrameDelta(this.lastTime, time);

@@ -88,7 +88,7 @@ Dependencies point inward toward contracts and the engine:
 | `web/simulation-contract.js` | ABI version, tuple indexes, strides, hard consumer limits | Dynamic engine state |
 | `web/performance-state.js` | URL keys, defaults, bounds, seed/settings parse and encode | DOM controls or side effects |
 | `web/midi-mapping.js` | MIDI channel/CC protocol, per-source pickup, button edges and touch heartbeat | DOM, Web MIDI permissions, engine access |
-| `web/controller-bindings.js` / `web/xl3-surface.js` | Confluon slot assignments, panel/driver lifecycle and transport actions | Duplicate sound or visual engines |
+| `web/controller-bindings.js` / `web/xl3.js` | Confluon XL3 slot assignments, DAW driver protocol, pickup and transport intent | Duplicate sound or visual engines |
 | `web/midi.js` | Web MIDI permission, port selection/lifecycle, local preferences and iPad feedback | Simulation state or a second parameter store |
 | `web/viewport-projection.js` | Pure centred-cover projection and inverse pointer mapping | DOM, simulation state, renderer policy |
 | `web/app.js` + `web/app/` (`state.js`, `controls.js`, `performance-sync.js`) | Composition root, frame clock, pure input/transition state helpers, DOM/control binding, MIDI/URL sync, adapter lifecycle, diagnostics facade | Particle rules, shader details, synthesis graph |

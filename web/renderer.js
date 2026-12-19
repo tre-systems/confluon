@@ -1,5 +1,6 @@
 import { captureException } from "./monitoring.js";
 import { createCanvasRenderer } from "./renderer/canvas.js";
+import { resizeCanvas } from "./renderer/uniforms.js";
 import { WebGpuRenderer } from "./renderer/webgpu.js";
 
 export async function createRenderer(canvas, trailCanvas, options = {}) {
@@ -16,6 +17,7 @@ export async function createRenderer(canvas, trailCanvas, options = {}) {
     const adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" });
     if (!adapter) return createCanvasRenderer(canvas, trailCanvas);
     const device = await adapter.requestDevice();
+    resizeCanvas(canvas);
     const context = canvas.getContext("webgpu");
     const format = navigator.gpu.getPreferredCanvasFormat();
     context.configure({ device, format, alphaMode: "opaque" });
