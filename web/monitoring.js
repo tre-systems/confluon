@@ -5,6 +5,25 @@ function runtimeConfig() {
   return window.CONFLUON_RUNTIME_CONFIG || {};
 }
 
+export function isLocalMonitoringHost(hostname) {
+  if (!hostname || typeof hostname !== "string") return false;
+  const normalized = hostname.trim().toLowerCase().replace(/^\[|\]$/g, "");
+  return (
+    normalized === "localhost" ||
+    normalized === "127.0.0.1" ||
+    normalized === "::1" ||
+    normalized.endsWith(".localhost")
+  );
+}
+
+export function shouldInitializeMonitoring(config, locationLike) {
+  if (!config?.sentryDsn) return false;
+  if (!locationLike) return true;
+  if (locationLike.protocol && !/^https?:$/i.test(locationLike.protocol)) return false;
+  if (isLocalMonitoringHost(locationLike.hostname)) return false;
+  return true;
+}
+
 export function scrubUrl(value) {
   if (!value || typeof value !== "string") return value;
   try {
@@ -68,7 +87,8 @@ export function scrubBreadcrumb(breadcrumb) {
 
 export async function initializeMonitoring() {
   const config = runtimeConfig();
-  if (!config.sentryDsn) return false;
+  const locationLike = typeof window === "undefined" ? undefined : window.location;
+  if (!shouldInitializeMonitoring(config, locationLike)) return false;
   if (navigator.onLine === false) {
     window.addEventListener("online", () => void initializeMonitoring(), { once: true });
     return false;

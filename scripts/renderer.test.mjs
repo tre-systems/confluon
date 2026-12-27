@@ -26,6 +26,7 @@ import {
   sceneShader,
   trailShader,
 } from "../web/renderer/shaders.js";
+import { shouldReportDeviceLost } from "../web/renderer/webgpu.js";
 
 test("packRenderUniforms fills every WGSL uniform slot in contract order", () => {
   const buffer = new Float32Array(UNIFORM_FLOAT_COUNT);
@@ -150,4 +151,10 @@ test("WGSL shader bundle exposes every pipeline entry point and matching uniform
       assert.match(source, new RegExp(`fn\\s+${entryPoint}\\s*\\(`));
     }
   }
+});
+
+test("shouldReportDeviceLost ignores expected destroyed teardowns", () => {
+  assert.equal(shouldReportDeviceLost({ reason: "destroyed", message: "Device was destroyed." }), false);
+  assert.equal(shouldReportDeviceLost({ reason: "unknown", message: "GPU reset" }), true);
+  assert.equal(shouldReportDeviceLost({}), true);
 });

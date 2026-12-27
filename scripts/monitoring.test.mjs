@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { scrubBreadcrumb, scrubEvent, scrubUrl } from "../web/monitoring.js";
+import {
+  isLocalMonitoringHost,
+  scrubBreadcrumb,
+  scrubEvent,
+  scrubUrl,
+  shouldInitializeMonitoring,
+} from "../web/monitoring.js";
 
 test("scrubUrl removes score query strings and fragments", () => {
   assert.equal(
@@ -78,4 +84,34 @@ test("scrubBreadcrumb strips query strings and fragments from navigation URLs", 
     from: "https://confluon.invalid/",
     to: "https://confluon.invalid/engineering",
   });
+});
+
+test("shouldInitializeMonitoring skips local loopback origins and missing DSNs", () => {
+  assert.equal(isLocalMonitoringHost("127.0.0.1"), true);
+  assert.equal(isLocalMonitoringHost("localhost"), true);
+  assert.equal(isLocalMonitoringHost("[::1]"), true);
+  assert.equal(isLocalMonitoringHost("dev.localhost"), true);
+  assert.equal(isLocalMonitoringHost("confluon.tre.systems"), false);
+
+  const config = { sentryDsn: "https://public@o1.ingest.de.sentry.io/1" };
+  assert.equal(
+    shouldInitializeMonitoring(config, { protocol: "http:", hostname: "127.0.0.1" }),
+    false,
+  );
+  assert.equal(
+    shouldInitializeMonitoring(config, { protocol: "http:", hostname: "localhost" }),
+    false,
+  );
+  assert.equal(
+    shouldInitializeMonitoring(config, { protocol: "file:", hostname: "" }),
+    false,
+  );
+  assert.equal(
+    shouldInitializeMonitoring({ sentryDsn: "" }, { protocol: "https:", hostname: "confluon.tre.systems" }),
+    false,
+  );
+  assert.equal(
+    shouldInitializeMonitoring(config, { protocol: "https:", hostname: "confluon.tre.systems" }),
+    true,
+  );
 });

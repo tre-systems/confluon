@@ -324,6 +324,10 @@ function recordFramePasses(renderer, particleCount) {
   return encoder.finish();
 }
 
+export function shouldReportDeviceLost(info) {
+  return info?.reason !== "destroyed";
+}
+
 export class WebGpuRenderer {
   constructor(canvas, device, context, format, onDeviceLost) {
     this.canvas = canvas;
@@ -350,11 +354,13 @@ export class WebGpuRenderer {
     });
     device.lost.then((info) => {
       this.lost = true;
-      captureMessage("WebGPU device lost", {
-        renderer: "webgpu",
-        reason: info.reason || "unknown",
-        message: info.message || "",
-      });
+      if (shouldReportDeviceLost(info)) {
+        captureMessage("WebGPU device lost", {
+          renderer: "webgpu",
+          reason: info?.reason || "unknown",
+          message: info?.message || "",
+        });
+      }
       onDeviceLost?.(info);
     });
 
